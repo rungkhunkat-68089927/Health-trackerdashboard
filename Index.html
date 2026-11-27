@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>health-tracker — สรุปสุขภาพรายสัปดาห์ (7 – 13 ก.ย.)</title>
+
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind to use Prompt as the default sans-serif font
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Main Wrapper -->
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Header Section -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-20 backdrop-blur-md bg-white/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          
+          <!-- Brand & Dashboard Title -->
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-500 flex items-center justify-center text-white shadow-sm shrink-0">
+              <!-- Health Pulse Icon -->
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  Personal Health Dashboard
+                </span>
+                <span class="text-xs text-slate-400 hidden sm:inline">• อัปเดตข้อมูลครบ 7 วัน</span>
+              </div>
+              <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+                health-tracker — สรุปสุขภาพรายสัปดาห์ (7 – 13 ก.ย.)
+              </h1>
+            </div>
+          </div>
+
+          <!-- User Baseline Badges -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <!-- Weight Badge -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs sm:text-sm font-medium text-slate-700">
+              <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+              </svg>
+              <span>น้ำหนัก <strong class="font-semibold text-slate-900">62 กก.</strong></span>
+            </div>
+
+            <!-- Exercise Goal Badge -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs sm:text-sm font-medium text-emerald-800">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>เป้าหมายออกกำลังกาย <strong class="font-semibold text-emerald-950">5 วัน/สัปดาห์</strong></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+      <!-- Section 1: 4 KPI Summary Cards -->
+      <section aria-label="สรุปตัวชี้วัดสุขภาพหลัก">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+          <!-- KPI 1: Exercise Days -->
+          <article class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-slate-500">จำนวนวันออกกำลังกาย</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-bold text-slate-900">7 วัน</span>
+                <span class="text-xs text-slate-400">/ 7 วันในสัปดาห์</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  ทะลุเป้าหมาย +2 วัน
+                </span>
+                <span class="text-xs font-medium text-slate-500">เกณฑ์ 5 วัน</span>
+              </div>
+              <!-- Comparison Bar -->
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden relative" title="7 วัน จากเป้าหมาย 5 วัน/สัปดาห์">
+                <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 flex justify-between">
+                <span>ความสม่ำเสมอ 100%</span>
+                <span class="text-emerald-600 font-medium">140% ของเป้าหมาย</span>
+              </p>
+            </div>
+          </article>
+
+          <!-- KPI 2: Total Exercise Duration -->
+          <article class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-slate-500">เวลารวมออกกำลังกาย</span>
+                <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-bold text-slate-900">265 นาที</span>
+                <span class="text-xs font-medium text-teal-600">(4 ชม. 25 นาที)</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+              <p class="text-xs text-slate-600 leading-relaxed">
+                4 ชม. 25 นาที • วิ่ง <strong class="font-semibold text-slate-800">60 นาที</strong> / ปั่นจักรยาน <strong class="font-semibold text-slate-800">205 นาที</strong>
+              </p>
+              <!-- Activity Split Progress Bar -->
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden flex" title="วิ่ง 60 นาที (23%) / ปั่นจักรยาน 205 นาที (77%)">
+                <div class="bg-emerald-500 h-2" style="width: 22.64%"></div>
+                <div class="bg-sky-500 h-2" style="width: 77.36%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>วิ่ง 23%
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span>ปั่นจักรยาน 77%
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <!-- KPI 3: Average Sleep -->
+          <article class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-slate-500">ชั่วโมงนอนเฉลี่ย</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-bold text-slate-900">6.71</span>
+                <span class="text-sm font-medium text-slate-500">ชม./คืน</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  ต่ำกว่าเกณฑ์เล็กน้อย
+                </span>
+                <span class="text-xs font-medium text-slate-500">เกณฑ์ 7–9 ชม.</span>
+              </div>
+              <!-- Benchmark Comparison Bar (scale 0-9 hrs, marker at 7 hrs = 77.8%) -->
+              <div class="w-full bg-slate-100 rounded-full h-2 relative overflow-hidden" title="เฉลี่ย 6.71 ชม. เทียบเกณฑ์ขั้นต่ำ 7.0 ชม.">
+                <div class="bg-amber-400 h-2 rounded-full transition-all duration-500" style="width: 74.55%"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-indigo-600" style="left: 77.77%" title="เกณฑ์มาตรฐาน 7 ชม."></div>
+              </div>
+              <p class="text-[11px] text-slate-500 flex justify-between">
+                <span>ขาดอีก 0.29 ชม./คืน</span>
+                <span class="text-indigo-600 font-medium">เป้าหมาย 7–9 ชม.</span>
+              </p>
+            </div>
+          </article>
+
+          <!-- KPI 4: Average Water Intake -->
+          <article class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-slate-500">ปริมาณน้ำเฉลี่ย</span>
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25C12 3.25 5.5 10.2 5.5 14.75a6.5 6.5 0 0013 0C18.5 10.2 12 3.25 12 3.25z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-bold text-slate-900">2.07</span>
+                <span class="text-sm font-medium text-slate-500">ลิตร/วัน</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  ผ่านเกณฑ์มาตรฐาน
+                </span>
+                <span class="text-xs font-medium text-slate-500">เกณฑ์ 2.05 ลิตร</span>
+              </div>
+              <!-- Benchmark Comparison Bar (scale 0-2.5L, marker at 2.05L = 82%) -->
+              <div class="w-full bg-slate-100 rounded-full h-2 relative overflow-hidden" title="เฉลี่ย 2.07 ลิตร เทียบเกณฑ์ 2.05 ลิตร">
+                <div class="bg-sky-500 h-2 rounded-full transition-all duration-500" style="width: 82.8%"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-emerald-600" style="left: 82%" title="เกณฑ์ 2.05 ลิตร (สำหรับ 62 กก.)"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 flex justify-between">
+                <span>มากกว่าเกณฑ์ +0.02 ลิตร</span>
+                <span class="text-sky-600 font-medium">สำหรับน้ำหนัก 62 กก.</span>
+              </p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Section 2: 7-Day Sleep & Water Trend Chart -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm" aria-label="กราฟแนวโน้มชั่วโมงนอนและปริมาณน้ำ 7 วัน">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              แนวโน้มชั่วโมงนอนและปริมาณน้ำ 7 วัน
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              เปรียบเทียบข้อมูลรายวัน (7 – 13 ก.ย.) กับเส้นอ้างอิงเกณฑ์มาตรฐานสุขภาพ
+            </p>
+          </div>
+
+          <!-- Chart View Mode Toggle Buttons -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start md:self-auto" role="group" aria-label="สลับมุมมองกราฟ">
+            <button
+              type="button"
+              data-chart-mode="combined"
+              class="chart-mode-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-slate-900 shadow-sm"
+            >
+              แสดงรวม
+            </button>
+            <button
+              type="button"
+              data-chart-mode="sleep"
+              class="chart-mode-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900"
+            >
+              แยกดูเฉพาะการนอน
+            </button>
+            <button
+              type="button"
+              data-chart-mode="water"
+              class="chart-mode-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900"
+            >
+              แยกดูเฉพาะน้ำดื่ม
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Chart Canvas Wrapper -->
+        <div class="relative w-full h-72 sm:h-80 lg:h-96">
+          <canvas id="healthTrendChart"></canvas>
+        </div>
+
+        <!-- Benchmark Legend & Reference Explanation Footer -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div id="legendSleepRef" class="inline-flex items-center gap-2">
+              <span class="w-5 border-t-2 border-dashed border-indigo-500 inline-block"></span>
+              <span>เกณฑ์การนอนขั้นต่ำมาตรฐาน: <strong class="font-semibold text-indigo-700">7.0 ชม./คืน</strong> (ช่วงแนะนำ 7–9 ชม.)</span>
+            </div>
+            <div id="legendWaterRef" class="inline-flex items-center gap-2">
+              <span class="w-5 border-t-2 border-dashed border-sky-500 inline-block"></span>
+              <span>เกณฑ์ดื่มน้ำมาตรฐาน (62 กก.): <strong class="font-semibold text-sky-700">2.05 ลิตร/วัน</strong> (~33 มล./กก.)</span>
+            </div>
+          </div>
+          <span class="text-slate-400 shrink-0">ชี้หรือแตะที่กราฟเพื่อดูรายละเอียดรายวัน</span>
+        </div>
+      </section>
+
+      <!-- Section 3: Daily Activity Log (7 Days) -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm" aria-label="รายการกิจกรรมสุขภาพแต่ละวัน">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              รายการกิจกรรมแต่ละวัน (7 วัน)
+            </h2>
+            <p id="filterSummaryText" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              แสดงทั้งหมด 7 วัน • เวลารวม 265 นาที
+            </p>
+          </div>
+
+          <!-- Activity Type Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="ตัวกรองประเภทกิจกรรม">
+            <button
+              type="button"
+              data-filter="all"
+              class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-900 text-white shadow-sm"
+            >
+              ทั้งหมด (7)
+            </button>
+            <button
+              type="button"
+              data-filter="วิ่ง"
+              class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+            >
+              วิ่ง (2)
+            </button>
+            <button
+              type="button"
+              data-filter="ปั่นจักรยาน"
+              class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+            >
+              ปั่นจักรยาน (5)
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop & Tablet Table View -->
+        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200/80 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3.5 px-4">วันที่</th>
+                <th class="py-3.5 px-4">กิจกรรมออกกำลังกาย</th>
+                <th class="py-3.5 px-4">ระยะเวลา</th>
+                <th class="py-3.5 px-4">การนอนหลับ (เกณฑ์ ≥ 7 ชม.)</th>
+                <th class="py-3.5 px-4">การดื่มน้ำ (เกณฑ์ ≥ 2 ลิตร)</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List View -->
+        <div id="activityMobileList" class="md:hidden space-y-3">
+          <!-- Populated dynamically via JavaScript -->
+        </div>
+      </section>
+
+      <!-- Section 4: Concise Health-Tracker Summary Note -->
+      <section class="bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-sky-50/90 rounded-2xl p-5 border border-emerald-200/60" aria-label="บทสรุปคำแนะนำจาก health-tracker">
+        <div class="flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-white text-emerald-600 border border-emerald-200/70 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="text-sm font-bold text-slate-900">สรุปภาพรวมจาก health-tracker (น้ำหนัก 62 กก.)</h3>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
+              <li><strong class="font-semibold text-emerald-800">การออกกำลังกาย (ดีเยี่ยม):</strong> ทำได้ครบทั้ง 7 วัน (265 นาที) เกินเป้าหมาย 5 วัน/สัปดาห์ และเกินเกณฑ์คาร์ดิโอ 150 นาที/สัปดาห์</li>
+              <li><strong class="font-semibold text-amber-800">การนอนหลับ (ควรเพิ่มเล็กน้อย):</strong> เฉลี่ย 6.71 ชม./คืน มี 4 วันที่นอนต่ำกว่า 7 ชม. แนะนำเข้านอนเร็วขึ้นอีก 20–30 นาที</li>
+              <li><strong class="font-semibold text-sky-800">การดื่มน้ำ (ผ่านเกณฑ์):</strong> เฉลี่ย 2.07 ลิตร/วัน เหมาะสมกับน้ำหนัก 62 กก. มีเพียงวันพฤหัส (1.5 ลิตร) ที่ควรจิบน้ำเพิ่มระหว่างวัน</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 border-t border-slate-200/60">
+      <span>health-tracker • ระบบติดตามสุขภาพส่วนบุคคล</span>
+      <span>ข้อมูลอ้างอิง: 7 – 13 กันยายน • น้ำหนักตัว 62 กก.</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Dataset: 7-Day Health Records (7 – 13 ก.ย.)
+    // =========================================================================
+    const healthRecords = [
+      {
+        dateFull: '7 ก.ย. (จันทร์)',
+        dateShort: '7 ก.ย. (จ.)',
+        activity: 'วิ่ง',
+        duration: 30,
+        sleep: 6.5,
+        water: 2.0,
+      },
+      {
+        dateFull: '8 ก.ย. (อังคาร)',
+        dateShort: '8 ก.ย. (อ.)',
+        activity: 'ปั่นจักรยาน',
+        duration: 45,
+        sleep: 6.0,
+        water: 2.5,
+      },
+      {
+        dateFull: '9 ก.ย. (พุธ)',
+        dateShort: '9 ก.ย. (พ.)',
+        activity: 'ปั่นจักรยาน',
+        duration: 30,
+        sleep: 7.0,
+        water: 2.0,
+      },
+      {
+        dateFull: '10 ก.ย. (พฤหัส)',
+        dateShort: '10 ก.ย. (พฤ.)',
+        activity: 'ปั่นจักรยาน',
+        duration: 45,
+        sleep: 7.0,
+        water: 1.5,
+      },
+      {
+        dateFull: '11 ก.ย. (ศุกร์)',
+        dateShort: '11 ก.ย. (ศ.)',
+        activity: 'ปั่นจักรยาน',
+        duration: 40,
+        sleep: 8.0,
+        water: 2.5,
+      },
+      {
+        dateFull: '12 ก.ย. (เสาร์)',
+        dateShort: '12 ก.ย. (ส.)',
+        activity: 'ปั่นจักรยาน',
+        duration: 45,
+        sleep: 6.5,
+        water: 2.0,
+      },
+      {
+        dateFull: '13 ก.ย. (อาทิตย์)',
+        dateShort: '13 ก.ย. (อา.)',
+        activity: 'วิ่ง',
+        duration: 30,
+        sleep: 6.0,
+        water: 2.0,
+      },
+    ];
+
+    // Standard health benchmarks
+    const BENCHMARKS = {
+      sleepMin: 7.0,   // 7-9 hrs/night
+      waterMin: 2.05,  // ~2.05 L/day for 62 kg
+      dailyWaterBadgeMin: 2.0, // Daily badge threshold (>= 2.0 L green, < 2.0 L amber)
+    };
+
+    // =========================================================================
+    // 2. Chart.js Setup with Custom Benchmark Reference Lines Plugin
+    // =========================================================================
+    let currentChartMode = 'combined'; // 'combined' | 'sleep' | 'water'
+    let healthChartInstance = null;
+
+    // Custom inline plugin to draw horizontal dashed standard reference lines
+    const benchmarkLinesPlugin = {
+      id: 'benchmarkLines',
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea) return;
+
+        ctx.save();
+
+        // Draw Sleep Reference Line (7.0 hrs) if ySleep scale is active
+        if (scales.ySleep && (currentChartMode === 'combined' || currentChartMode === 'sleep')) {
+          const yPosSleep = scales.ySleep.getPixelForValue(BENCHMARKS.sleepMin);
+          if (yPosSleep >= chartArea.top && yPosSleep <= chartArea.bottom) {
+            ctx.beginPath();
+            ctx.setLineDash([6, 5]);
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = 'rgba(99, 102, 241, 0.75)'; // Indigo-500
+            ctx.moveTo(chartArea.left, yPosSleep);
+            ctx.lineTo(chartArea.right, yPosSleep);
+            ctx.stroke();
+
+            // Label pill on left side
+            ctx.setLineDash([]);
+            ctx.font = '500 11px Prompt, sans-serif';
+            ctx.fillStyle = '#4338ca';
+            ctx.fillText('เกณฑ์นอน 7.0 ชม.', chartArea.left + 8, yPosSleep - 6);
+          }
+        }
+
+        // Draw Water Reference Line (2.05 L) if yWater scale is active
+        if (scales.yWater && (currentChartMode === 'combined' || currentChartMode === 'water')) {
+          const yPosWater = scales.yWater.getPixelForValue(BENCHMARKS.waterMin);
+          if (yPosWater >= chartArea.top && yPosWater <= chartArea.bottom) {
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = 'rgba(14, 165, 233, 0.85)'; // Sky-500
+            ctx.moveTo(chartArea.left, yPosWater);
+            ctx.lineTo(chartArea.right, yPosWater);
+            ctx.stroke();
+
+            // Label pill on right side
+            ctx.setLineDash([]);
+            ctx.font = '500 11px Prompt, sans-serif';
+            ctx.fillStyle = '#0369a1';
+            const labelText = 'เกณฑ์น้ำ 2.05 ลิตร';
+            const textWidth = ctx.measureText(labelText).width;
+            ctx.fillText(labelText, chartArea.right - textWidth - 8, yPosWater - 6);
+          }
+        }
+
+        ctx.restore();
+      },
+    };
+
+    /**
+     * Builds and renders the Chart.js visualization based on the selected mode
+     * @param {'combined' | 'sleep' | 'water'} mode
+     */
+    function renderHealthChart(mode) {
+      currentChartMode = mode;
+      const canvas = document.getElementById('healthTrendChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // Destroy existing chart before re-creating
+      if (healthChartInstance) {
+        healthChartInstance.destroy();
+      }
+
+      const labels = healthRecords.map((d) => d.dateShort);
+      const sleepData = healthRecords.map((d) => d.sleep);
+      const waterData = healthRecords.map((d) => d.water);
+
+      // Sleep Line Dataset
+      const sleepDataset = {
+        type: 'line',
+        label: 'ชั่วโมงนอน (ชม.)',
+        data: sleepData,
+        yAxisID: 'ySleep',
+        borderColor: '#6366f1', // Indigo-500
+        backgroundColor: mode === 'sleep' ? 'rgba(99, 102, 241, 0.14)' : 'rgba(99, 102, 241, 0.1)',
+        borderWidth: 3,
+        fill: mode === 'sleep',
+        tension: 0.35,
+        pointRadius: 5.5,
+        pointHoverRadius: 7.5,
+        pointBackgroundColor: sleepData.map((val) => (val >= 7.0 ? '#10b981' : '#f59e0b')),
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        order: 1,
+      };
+
+      // Water Bar Dataset
+      const waterDataset = {
+        type: 'bar',
+        label: 'ปริมาณน้ำดื่ม (ลิตร)',
+        data: waterData,
+        yAxisID: 'yWater',
+        backgroundColor: waterData.map((val) =>
+          val >= 2.0 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 191, 36, 0.45)'
+        ),
+        hoverBackgroundColor: waterData.map((val) =>
+          val >= 2.0 ? 'rgba(14, 165, 233, 0.65)' : 'rgba(245, 158, 11, 0.65)'
+        ),
+        borderColor: waterData.map((val) => (val >= 2.0 ? '#0ea5e9' : '#f59e0b')),
+        borderWidth: 1.5,
+        borderRadius: 10,
+        borderSkipped: false,
+        barPercentage: mode === 'water' ? 0.48 : 0.55,
+        categoryPercentage: 0.72,
+        order: 2,
+      };
+
+      // Choose active datasets & scales based on mode
+      const datasets = [];
+      const scales = {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'Prompt', size: 12, weight: '500' },
+            color: '#475569',
+          },
+        },
+      };
+
+      if (mode === 'combined' || mode === 'sleep') {
+        datasets.push(sleepDataset);
+        scales.ySleep = {
+          type: 'linear',
+          position: 'left',
+          min: 0,
+          max: 10,
+          ticks: {
+            stepSize: 2,
+            font: { family: 'Prompt', size: 11 },
+            color: '#4f46e5',
+            callback: (val) => `${val} ชม.`,
+          },
+          title: {
+            display: true,
+            text: 'ชั่วโมงนอน (ชม.)',
+            color: '#4338ca',
+            font: { family: 'Prompt', size: 12, weight: '600' },
+          },
+          grid: {
+            color: 'rgba(226, 232, 240, 0.65)',
+          },
+        };
+      }
+
+      if (mode === 'combined' || mode === 'water') {
+        datasets.push(waterDataset);
+        scales.yWater = {
+          type: 'linear',
+          position: mode === 'water' ? 'left' : 'right',
+          min: 0,
+          max: 3.5,
+          ticks: {
+            stepSize: 0.5,
+            font: { family: 'Prompt', size: 11 },
+            color: '#0284c7',
+            callback: (val) => `${val.toFixed(1)} ลิตร`,
+          },
+          title: {
+            display: true,
+            text: 'ปริมาณน้ำดื่ม (ลิตร)',
+            color: '#0369a1',
+            font: { family: 'Prompt', size: 12, weight: '600' },
+          },
+          grid: {
+            drawOnChartArea: mode === 'water',
+            color: 'rgba(226, 232, 240, 0.65)',
+          },
+        };
+      }
+
+      // Update footer reference visibility
+      const legendSleepRef = document.getElementById('legendSleepRef');
+      const legendWaterRef = document.getElementById('legendWaterRef');
+      if (legendSleepRef && legendWaterRef) {
+        legendSleepRef.style.display = mode === 'water' ? 'none' : 'inline-flex';
+        legendWaterRef.style.display = mode === 'sleep' ? 'none' : 'inline-flex';
+      }
+
+      healthChartInstance = new Chart(ctx, {
+        data: { labels, datasets },
+        plugins: [benchmarkLinesPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                padding: 16,
+                font: { family: 'Prompt', size: 12, weight: '500' },
+                color: '#334155',
+              },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.94)',
+              titleFont: { family: 'Prompt', size: 13, weight: '600' },
+              bodyFont: { family: 'Prompt', size: 12 },
+              padding: 12,
+              cornerRadius: 12,
+              displayColors: true,
+              callbacks: {
+                title(items) {
+                  const idx = items[0].dataIndex;
+                  const rec = healthRecords[idx];
+                  return `${rec.dateFull} • ${rec.activity} ${rec.duration} นาที`;
+                },
+                label(context) {
+                  const val = context.parsed.y;
+                  if (context.dataset.yAxisID === 'ySleep') {
+                    const status = val >= 7.0 ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์ 7 ชม.';
+                    return ` การนอน: ${val.toFixed(1)} ชม. (${status})`;
+                  }
+                  if (context.dataset.yAxisID === 'yWater') {
+                    const status = val >= 2.05 ? 'ผ่านเกณฑ์ 2.05 ลิตร' : val >= 2.0 ? 'ใกล้เคียงเกณฑ์' : 'น้อยกว่าเกณฑ์';
+                    return ` ดื่มน้ำ: ${val.toFixed(1)} ลิตร (${status})`;
+                  }
+                  return ` ${context.dataset.label}: ${val}`;
+                },
+              },
+            },
+          },
+          scales,
+        },
+      });
+    }
+
+    // =========================================================================
+    // 3. Daily Activity Log Rendering & Filtering
+    // =========================================================================
+    function getActivityBadgeHTML(activity) {
+      if (activity === 'วิ่ง') {
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            วิ่ง
+          </span>
+        `;
+      }
+      return `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/70">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5.5" cy="17.5" r="3.5" />
+            <circle cx="18.5" cy="17.5" r="3.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 6a1 1 0 100-2 1 1 0 000 2zm-3 11.5V14l-3-3 4-3 2 3h2" />
+          </svg>
+          ปั่นจักรยาน
+        </span>
+      `;
+    }
+
+    function getSleepBadgeHTML(sleepHours) {
+      const isGood = sleepHours >= BENCHMARKS.sleepMin;
+      if (isGood) {
+        return `
+          <div class="inline-flex items-center gap-2">
+            <span class="font-semibold text-slate-900">${sleepHours.toFixed(1)} ชม.</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ผ่านเกณฑ์
+            </span>
+          </div>
+        `;
+      }
+      return `
+        <div class="inline-flex items-center gap-2">
+          <span class="font-semibold text-slate-900">${sleepHours.toFixed(1)} ชม.</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>ต่ำกว่าเกณฑ์
+          </span>
+        </div>
+      `;
+    }
+
+    function getWaterBadgeHTML(waterLiters) {
+      const isGood = waterLiters >= BENCHMARKS.dailyWaterBadgeMin;
+      if (isGood) {
+        return `
+          <div class="inline-flex items-center gap-2">
+            <span class="font-semibold text-slate-900">${waterLiters.toFixed(1)} ลิตร</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>เพียงพอ
+            </span>
+          </div>
+        `;
+      }
+      return `
+        <div class="inline-flex items-center gap-2">
+          <span class="font-semibold text-slate-900">${waterLiters.toFixed(1)} ลิตร</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>น้อยกว่าเกณฑ์
+          </span>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders both desktop table rows and mobile cards according to selected activity filter
+     * @param {'all' | 'วิ่ง' | 'ปั่นจักรยาน'} filterType
+     */
+    function renderActivityLog(filterType) {
+      const filtered =
+        filterType === 'all'
+          ? healthRecords
+          : healthRecords.filter((item) => item.activity === filterType);
+
+      const totalMinutes = filtered.reduce((acc, cur) => acc + cur.duration, 0);
+      const summaryEl = document.getElementById('filterSummaryText');
+      if (summaryEl) {
+        const label = filterType === 'all' ? 'ทั้งหมด' : `กิจกรรม${filterType}`;
+        summaryEl.textContent = `แสดง${label} ${filtered.length} วัน • เวลารวม ${totalMinutes} นาที`;
+      }
+
+      // 1. Render Desktop Table Rows
+      const tbody = document.getElementById('activityTableBody');
+      if (tbody) {
+        tbody.innerHTML = filtered
+          .map(
+            (row) => `
+            <tr class="hover:bg-slate-50/90 transition-colors">
+              <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${row.dateFull}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${getActivityBadgeHTML(row.activity)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="font-semibold text-slate-800">${row.duration} นาที</span>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${getSleepBadgeHTML(row.sleep)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${getWaterBadgeHTML(row.water)}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+
+      // 2. Render Mobile Cards
+      const mobileList = document.getElementById('activityMobileList');
+      if (mobileList) {
+        mobileList.innerHTML = filtered
+          .map(
+            (row) => `
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900 text-sm">${row.dateFull}</span>
+                <div class="flex items-center gap-2">
+                  ${getActivityBadgeHTML(row.activity)}
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-slate-200/80 text-slate-700">
+                    ${row.duration} นาที
+                  </span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-200/60 text-xs">
+                <div class="bg-white rounded-lg p-2.5 border border-slate-100">
+                  <span class="text-slate-400 block mb-1">การนอนหลับ</span>
+                  ${getSleepBadgeHTML(row.sleep)}
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-slate-100">
+                  <span class="text-slate-400 block mb-1">การดื่มน้ำ</span>
+                  ${getWaterBadgeHTML(row.water)}
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    // =========================================================================
+    // 4. Event Listeners & Initialization
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        // Initialize Chart in 'combined' mode
+        renderHealthChart('combined');
+
+        // Initialize Activity Log with 'all'
+        renderActivityLog('all');
+
+        // Bind Chart View Mode Switcher Buttons
+        const chartModeButtons = document.querySelectorAll('.chart-mode-btn');
+        chartModeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const selectedMode = btn.getAttribute('data-chart-mode');
+            chartModeButtons.forEach((b) => {
+              b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+              b.classList.add('text-slate-600');
+            });
+            btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+            btn.classList.remove('text-slate-600');
+
+            renderHealthChart(selectedMode);
+          });
+        });
+
+        // Bind Activity Filter Buttons
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        filterButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const selectedFilter = btn.getAttribute('data-filter');
+            filterButtons.forEach((b) => {
+              b.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+              b.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            btn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+            btn.classList.remove('bg-slate-100', 'text-slate-600');
+
+            renderActivityLog(selectedFilter);
+          });
+        });
+      } catch (error) {
+        console.error('Error initializing health-tracker dashboard:', error);
+      }
+    });
+  </script>
+</body>
+</html>
